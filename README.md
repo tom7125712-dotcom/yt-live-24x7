@@ -113,3 +113,59 @@ Tags:
 - If the stream disconnects, Docker restarts it automatically with `restart: unless-stopped`.
 - YouTube may still stop streams because of platform policies, account status, network issues, copyright checks, or server downtime.
 - For true 24/7 operation, use a stable VPS with enough bandwidth and monitoring.
+
+## Experimental GitHub Actions Relay
+
+This repository also includes an experimental GitHub Actions relay workflow:
+
+```text
+.github/workflows/youtube-live-relay.yml
+```
+
+Important: GitHub Actions is not a true 24/7 livestream host. Runs can be delayed, canceled, rate-limited, or stopped by GitHub. This relay is best-effort only.
+
+### Required Secrets
+
+In your GitHub repository, open:
+
+```text
+Settings > Secrets and variables > Actions > New repository secret
+```
+
+Add this secret:
+
+```text
+YOUTUBE_STREAM_KEY
+```
+
+Value: your YouTube stream key.
+
+For automatic handoff, also add:
+
+```text
+GH_PAT
+```
+
+Value: a GitHub Personal Access Token that can dispatch workflows for this repository.
+
+Without `GH_PAT`, the workflow can still run by manual start and schedule fallback, but it will not reliably hand off from one run to the next.
+
+### Start the Relay
+
+Open:
+
+```text
+Actions > YouTube Live Relay > Run workflow
+```
+
+The workflow streams for about 5 hours 30 minutes. About 15 minutes before it stops, it tries to dispatch the next run. A cron schedule also runs every 5 hours as a backup.
+
+### Why the Relay May Still Stop
+
+- GitHub-hosted Actions are not designed for permanent livestream hosting.
+- Scheduled workflows can start late.
+- GitHub may cancel long-running or abusive workloads.
+- YouTube may reject overlapping RTMP connections during handoff.
+- Network or runner failures can still break the stream.
+
+For production-grade 24/7 streaming, use a VPS or always-on machine.
