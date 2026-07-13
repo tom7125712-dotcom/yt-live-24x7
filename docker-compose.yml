@@ -1,0 +1,9 @@
+services:
+  youtube-live:
+    build: .
+    container_name: lucky-energy-youtube-live
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./assets:/app/assets:ro
